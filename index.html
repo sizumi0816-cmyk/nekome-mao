@@ -514,6 +514,23 @@
 
       <div class="calc-sub-title">主要アスペクト</div>
       <div class="aspect-list" id="wAspects"></div>
+
+      <div class="calc-sub-title">あなたの設計図トリセツ（無料診断・月星座）</div>
+      <div class="torisetsu" id="moonTorisetsu" style="display:none;">
+        <p class="t-note" id="moonTorisetsuTitle"></p>
+        <img id="moonTorisetsuImg" alt="あなたの設計図トリセツ結果カード（月星座）">
+        <div class="t-btns">
+          <button type="button" onclick="saveMoonTorisetsuCard()">画像を保存</button>
+          <button type="button" onclick="shareMoonTorisetsuCard()">シェアする</button>
+          <a id="moonTorisetsuX" href="#" target="_blank" rel="noopener">Xでシェア</a>
+        </div>
+        <p class="t-note">保存できないときは、画像を長押しして保存してください。</p>
+        <div class="t-links">
+          <a href="nayami.html"><b>悩みから読む</b>　悩み別の無料記事と鑑定メニュー</a>
+          <a href="https://coconala.com/services/4601766" target="_blank" rel="noopener"><b>質問1つに短く答えます</b>　まず気軽に聞きたい方へ（ココナラ）</a>
+          <a href="https://coconala.com/services/4575941" target="_blank" rel="noopener"><b>総合鑑定</b>　あなたの設計図を3つの占術で読み解きます（ココナラ）</a>
+        </div>
+      </div>
     </div>
 
     <div class="calc-note" style="margin-top:20px;border-top:1px solid var(--panel-line);padding-top:12px;">
@@ -1118,6 +1135,78 @@ function calculateWestern(){
   }
 
   document.getElementById('wResult').style.display='block';
+  showMoonTorisetsuCard(signDeg(bodies[1].lon).sign+'座');
+}
+
+/* ================= 設計図トリセツ結果カード（月星座） ================= */
+const MOON_TORISE_TYPES = {
+  "牡羊座":"まっすぐ始めるスタートダッシュタイプ","牡牛座":"ゆっくり味わうくつろぎ上手タイプ",
+  "双子座":"くるくる巡る好奇心タイプ","蟹座":"そっと守るおうち安心タイプ",
+  "獅子座":"きらりと輝く主役タイプ","乙女座":"きちんと整える整え上手タイプ",
+  "天秤座":"ふわりと調えるバランス上手タイプ","蠍座":"ぐっと深める深掘りタイプ",
+  "射手座":"ぐんぐん広がる冒険タイプ","山羊座":"こつこつ積み上げる目標達成タイプ",
+  "水瓶座":"さらりと自由なマイペースタイプ","魚座":"ふんわり寄り添う共感タイプ"
+};
+let moonToriseSign = null;
+function showMoonTorisetsuCard(sign){
+  moonToriseSign = sign;
+  const box = document.getElementById('moonTorisetsu');
+  const img = document.getElementById('moonTorisetsuImg');
+  document.getElementById('moonTorisetsuTitle').textContent =
+    'あなたの月星座は「'+sign+'」。'+MOON_TORISE_TYPES[sign]+'のカードです。';
+  const shareText = '私の設計図トリセツは、月星座「'+sign+'」'+MOON_TORISE_TYPES[sign]+'でした🐾\n素の自分が回復する方法も無料で調べられます\nhttps://sizumi0816-cmyk.github.io/nekome-mao/\n#猫目まお #月星座';
+  document.getElementById('moonTorisetsuX').href =
+    'https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText);
+  box.style.display='block';
+  if(window.MOON_TORISE_CARD_DATA && window.MOON_TORISE_CARD_DATA[sign]){
+    img.src = window.MOON_TORISE_CARD_DATA[sign];
+  } else {
+    img.alt = 'カードを読み込んでいます…';
+    const sc = document.createElement('script');
+    sc.src = 'moon-cards-data.js';
+    sc.onload = function(){
+      if(window.MOON_TORISE_CARD_DATA && window.MOON_TORISE_CARD_DATA[moonToriseSign]){
+        img.src = window.MOON_TORISE_CARD_DATA[moonToriseSign];
+        img.alt = 'あなたの設計図トリセツ結果カード（月星座'+moonToriseSign+'）';
+      }
+    };
+    document.head.appendChild(sc);
+  }
+}
+function moonTorisetsuPngBlob(){
+  return new Promise(function(resolve,reject){
+    const img = document.getElementById('moonTorisetsuImg');
+    const cv = document.createElement('canvas');
+    cv.width = img.naturalWidth || 1080; cv.height = img.naturalHeight || 1350;
+    cv.getContext('2d').drawImage(img,0,0);
+    cv.toBlob(function(b){ b ? resolve(b) : reject(new Error('blob')); },'image/png');
+  });
+}
+async function saveMoonTorisetsuCard(){
+  try{
+    const blob = await moonTorisetsuPngBlob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'nekome-mao-moon-torisetsu-'+(moonToriseSign||'')+'.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+  }catch(e){ alert('保存できませんでした。画像を長押しして保存してください。'); }
+}
+async function shareMoonTorisetsuCard(){
+  const shareText = '私の設計図トリセツは、月星座「'+moonToriseSign+'」'+MOON_TORISE_TYPES[moonToriseSign]+'でした🐾\n素の自分が回復する方法も無料で調べられます\nhttps://sizumi0816-cmyk.github.io/nekome-mao/';
+  try{
+    const blob = await moonTorisetsuPngBlob();
+    const file = new File([blob],'nekome-mao-moon-torisetsu.png',{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text:shareText});
+      return;
+    }
+    if(navigator.share){ await navigator.share({text:shareText,url:'https://sizumi0816-cmyk.github.io/nekome-mao/'}); return; }
+    throw new Error('no-share');
+  }catch(e){
+    if(e && e.name==='AbortError') return;
+    window.open(document.getElementById('moonTorisetsuX').href,'_blank','noopener');
+  }
 }
 
 /* ================= 紫微斗数ツール ================= */
