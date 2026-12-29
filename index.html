@@ -277,6 +277,26 @@
   .calc-daiun-table th{ background:rgba(205,164,63,0.12);font-weight:normal;color:var(--cream-dim); }
   .calc-kuubou{ margin-top:8px;font-size:13px;color:var(--cream-dim); }
 
+
+  /* --- 設計図トリセツ結果カード --- */
+  .torisetsu{ margin-top:28px;text-align:center; }
+  .torisetsu img{ width:100%;max-width:420px;height:auto;border-radius:14px;
+    border:1px solid var(--gold);display:block;margin:12px auto; }
+  .torisetsu .t-note{ font-size:12px;color:var(--cream-dim);line-height:1.7; }
+  .torisetsu .t-btns{ display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px; }
+  .torisetsu .t-btns button, .torisetsu .t-btns a{
+    flex:1 1 140px;max-width:220px;margin-top:0;padding:12px 10px;border-radius:999px;
+    font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;
+    border:1px solid var(--gold);background:var(--gold);color:var(--void);letter-spacing:0.03em;
+  }
+  .torisetsu .t-btns a{ background:transparent;color:var(--gold-soft); }
+  .torisetsu .t-links{ margin-top:18px;display:flex;flex-direction:column;gap:10px; }
+  .torisetsu .t-links a{
+    display:block;padding:13px 12px;border:1px solid var(--panel-line);border-radius:10px;
+    text-decoration:none;color:var(--cream);font-size:14px;background:var(--void);
+  }
+  .torisetsu .t-links a b{ color:var(--gold-soft);font-weight:700; }
+
   /* --- 西洋占星術ツール --- */
   .planet-grid{ display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px; }
   @media (max-width:620px){ .planet-grid{ grid-template-columns:repeat(2,1fr); } }
@@ -415,6 +435,22 @@
       <div class="calc-sub-title">大運（10年ごとの運気の流れ）</div>
       <div id="daiunNote" class="calc-note"></div>
       <table class="calc-daiun-table" id="daiunTable"></table>
+      <div class="calc-sub-title">あなたの設計図トリセツ（無料診断）</div>
+      <div class="torisetsu" id="torisetsu" style="display:none;">
+        <p class="t-note" id="torisetsuTitle"></p>
+        <img id="torisetsuImg" alt="あなたの設計図トリセツ結果カード">
+        <div class="t-btns">
+          <button type="button" onclick="saveTorisetsuCard()">画像を保存</button>
+          <button type="button" onclick="shareTorisetsuCard()">シェアする</button>
+          <a id="torisetsuX" href="#" target="_blank" rel="noopener">Xでシェア</a>
+        </div>
+        <p class="t-note">保存できないときは、画像を長押しして保存してください。</p>
+        <div class="t-links">
+          <a href="nayami.html"><b>悩みから読む</b>　悩み別の無料記事と鑑定メニュー</a>
+          <a href="https://coconala.com/services/4601766" target="_blank" rel="noopener"><b>質問1つに短く答えます</b>　まず気軽に聞きたい方へ（ココナラ）</a>
+          <a href="https://coconala.com/services/4575941" target="_blank" rel="noopener"><b>総合鑑定</b>　あなたの設計図を3つの占術で読み解きます（ココナラ）</a>
+        </div>
+      </div>
     </div>
 
     <div class="calc-note" style="margin-top:20px;border-top:1px solid var(--panel-line);padding-top:12px;">
@@ -778,6 +814,78 @@ function calculate(){
   table.innerHTML = html;
 
   document.getElementById('calc-result').style.display='block';
+  showTorisetsuCard(STEMS[dayStemIdx]);
+}
+
+
+/* ================= 設計図トリセツ結果カード ================= */
+const TORISE_TYPES = {
+  "甲":"まっすぐ伸びる大樹タイプ","乙":"しなやかに咲く草花タイプ",
+  "丙":"明るく照らす太陽タイプ","丁":"静かに灯る灯火タイプ",
+  "戊":"どっしり構える大山タイプ","己":"人を育てる田畑タイプ",
+  "庚":"まっすぐ切る剣タイプ","辛":"きらりと光る宝石タイプ",
+  "壬":"大きく流れる大海タイプ","癸":"そっと潤す雨タイプ"
+};
+let toriseStem = null;
+function showTorisetsuCard(stem){
+  toriseStem = stem;
+  const box = document.getElementById('torisetsu');
+  const img = document.getElementById('torisetsuImg');
+  document.getElementById('torisetsuTitle').textContent =
+    'あなたの日干は「'+stem+'」。'+TORISE_TYPES[stem]+'のカードです。';
+  const shareText = '私の設計図トリセツは、日干「'+stem+'」'+TORISE_TYPES[stem]+'でした🐾\nあなたの型も無料で調べられます\nhttps://sizumi0816-cmyk.github.io/nekome-mao/\n#猫目まお #四柱推命';
+  document.getElementById('torisetsuX').href =
+    'https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText);
+  box.style.display='block';
+  if(window.TORISE_CARD_DATA && window.TORISE_CARD_DATA[stem]){
+    img.src = window.TORISE_CARD_DATA[stem];
+  } else {
+    img.alt = 'カードを読み込んでいます…';
+    const sc = document.createElement('script');
+    sc.src = 'cards-data.js';
+    sc.onload = function(){
+      if(window.TORISE_CARD_DATA && window.TORISE_CARD_DATA[toriseStem]){
+        img.src = window.TORISE_CARD_DATA[toriseStem];
+        img.alt = 'あなたの設計図トリセツ結果カード（日干'+toriseStem+'）';
+      }
+    };
+    document.head.appendChild(sc);
+  }
+}
+function torisetsuPngBlob(){
+  return new Promise(function(resolve,reject){
+    const img = document.getElementById('torisetsuImg');
+    const cv = document.createElement('canvas');
+    cv.width = img.naturalWidth || 1080; cv.height = img.naturalHeight || 1350;
+    cv.getContext('2d').drawImage(img,0,0);
+    cv.toBlob(function(b){ b ? resolve(b) : reject(new Error('blob')); },'image/png');
+  });
+}
+async function saveTorisetsuCard(){
+  try{
+    const blob = await torisetsuPngBlob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'nekome-mao-torisetsu-'+(toriseStem||'')+'.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+  }catch(e){ alert('保存できませんでした。画像を長押しして保存してください。'); }
+}
+async function shareTorisetsuCard(){
+  const shareText = '私の設計図トリセツは、日干「'+toriseStem+'」'+TORISE_TYPES[toriseStem]+'でした🐾\nあなたの型も無料で調べられます\nhttps://sizumi0816-cmyk.github.io/nekome-mao/';
+  try{
+    const blob = await torisetsuPngBlob();
+    const file = new File([blob],'nekome-mao-torisetsu.png',{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text:shareText});
+      return;
+    }
+    if(navigator.share){ await navigator.share({text:shareText,url:'https://sizumi0816-cmyk.github.io/nekome-mao/'}); return; }
+    throw new Error('no-share');
+  }catch(e){
+    if(e && e.name==='AbortError') return;
+    window.open(document.getElementById('torisetsuX').href,'_blank','noopener');
+  }
 }
 
 /* ================= 西洋占星術ツール ================= */
