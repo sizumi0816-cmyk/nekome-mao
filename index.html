@@ -297,6 +297,20 @@
   }
   .torisetsu .t-links a b{ color:var(--gold-soft);font-weight:700; }
 
+  /* --- 2人の相性カード --- */
+  .aisho-grid{ display:grid;grid-template-columns:1fr 1fr;gap:16px; }
+  @media (max-width:620px){ .aisho-grid{ grid-template-columns:1fr; } }
+  .aisho-person{ border:1px solid var(--panel-line);border-radius:10px;padding:16px;background:var(--void); }
+  .aisho-person h3{ margin:0 0 4px;font-size:16px;color:var(--gold-soft);text-align:center; }
+  .aisho-person label:first-of-type{ margin-top:8px; }
+  .torisetsu canvas{ width:100%;max-width:420px;height:auto;border-radius:14px;
+    border:1px solid var(--gold);display:block;margin:12px auto;background:var(--void); }
+  .aisho-read{ text-align:left;font-size:14px;line-height:1.9;color:var(--cream);
+    border:1px solid var(--panel-line);border-radius:10px;padding:16px 18px;background:var(--void);margin-top:16px; }
+  .aisho-read b{ color:var(--gold-soft); }
+  .aisho-read p{ margin:0 0 10px; }
+  .aisho-read p:last-child{ margin-bottom:0; }
+
   /* --- 西洋占星術ツール --- */
   .planet-grid{ display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px; }
   @media (max-width:620px){ .planet-grid{ grid-template-columns:repeat(2,1fr); } }
@@ -359,6 +373,7 @@
     <a class="btn" href="https://note.com/large_yeti89" target="_blank" rel="noopener">noteで記事を読む</a>
     <a class="btn" href="https://x.com/nekome_mao88" target="_blank" rel="noopener">Xを見る</a>
     <a class="btn" href="#calculator">命式を出してみる</a>
+    <a class="btn" href="#aisho">2人の相性カード</a>
     <a class="btn" href="#calculator-western">出生図を出してみる</a>
     <a class="btn" href="#calculator-ziwei">命盤を出してみる</a>
   </div>
@@ -455,6 +470,75 @@
 
     <div class="calc-note" style="margin-top:20px;border-top:1px solid var(--panel-line);padding-top:12px;">
       本ツールは節気の太陽黄経に基づく天文計算により命式を算出しています。すべての計算はお使いのブラウザ内で完結し、外部サーバーへの送信・保存は行われません。年柱・月柱の切り替わり（立春・節入り）は日単位の近似計算のため、その前後数時間以内の生まれの方は実際の命式と数時間分のずれが生じる場合があります。大運の開始年齢も近似値です。
+    </div>
+  </div>
+</section>
+
+<section id="aisho">
+  <h2 class="section-title disp">2人の相性カード（無料診断）</h2>
+  <p class="section-desc">あなたとお相手、二人の生年月日から日干（にっかん）同士の五行の関係を読み、<br>「関係の型」を1枚のカードにします。恋人・夫婦・友達・家族、どなたとでも。</p>
+
+  <div class="calc-box corner-frame">
+    <div class="c2"></div>
+    <div class="aisho-grid">
+      <div class="aisho-person">
+        <h3 class="disp">一人目</h3>
+        <label for="aName">呼び名（任意・カードに表示されます）</label>
+        <input type="text" id="aName" maxlength="8" placeholder="例：わたし">
+        <label>生年月日（西暦）</label>
+        <div class="row">
+          <div><input type="number" id="aYear" placeholder="年 例:1990" aria-label="一人目の生年"></div>
+          <div><input type="number" id="aMonth" placeholder="月" aria-label="一人目の生月"></div>
+          <div><input type="number" id="aDay" placeholder="日" aria-label="一人目の生日"></div>
+        </div>
+        <label>出生時刻（任意・分からなくてもOK）</label>
+        <div class="row">
+          <div><input type="number" id="aHour" placeholder="時（0-23）" aria-label="一人目の出生時"></div>
+          <div><input type="number" id="aMinute" placeholder="分（0-59）" aria-label="一人目の出生分"></div>
+        </div>
+      </div>
+      <div class="aisho-person">
+        <h3 class="disp">二人目</h3>
+        <label for="bName">呼び名（任意・カードに表示されます）</label>
+        <input type="text" id="bName" maxlength="8" placeholder="例：お相手">
+        <label>生年月日（西暦）</label>
+        <div class="row">
+          <div><input type="number" id="bYear" placeholder="年 例:1992" aria-label="二人目の生年"></div>
+          <div><input type="number" id="bMonth" placeholder="月" aria-label="二人目の生月"></div>
+          <div><input type="number" id="bDay" placeholder="日" aria-label="二人目の生日"></div>
+        </div>
+        <label>出生時刻（任意・分からなくてもOK）</label>
+        <div class="row">
+          <div><input type="number" id="bHour" placeholder="時（0-23）" aria-label="二人目の出生時"></div>
+          <div><input type="number" id="bMinute" placeholder="分（0-59）" aria-label="二人目の出生分"></div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" onclick="calculateAisho()">相性カードを出す</button>
+    <div class="calc-err" id="aishoErr"></div>
+    <div class="calc-note">※ 日干は生年月日で決まるので、出生時刻が分からなくてもカードは出せます。時刻は、深く読む鑑定のときに使います。<br>※ 入力内容はすべてお使いのブラウザ内で計算され、外部サーバーへの送信・保存は行われません。シェア文にも生年月日は入りません。</div>
+
+    <div class="torisetsu" id="aishoResult" style="display:none;">
+      <p class="t-note" id="aishoTitle"></p>
+      <canvas id="aishoCanvas" width="1080" height="1350" role="img" aria-label="2人の相性カード"></canvas>
+      <div class="t-btns">
+        <button type="button" onclick="saveAishoCard()">画像を保存</button>
+        <button type="button" onclick="shareAishoCard()">シェアする</button>
+        <a id="aishoX" href="#" target="_blank" rel="noopener">Xでシェア</a>
+      </div>
+      <p class="t-note">保存できないときは、スクリーンショットで保存してください。</p>
+      <div class="aisho-read" id="aishoRead"></div>
+      <div class="t-links">
+        <a href="https://coconala.com/services/4584750" target="_blank" rel="noopener"><b>相性鑑定</b>　二人の設計図は重なってる？ 約20,000文字・図表入りPDF（ココナラ）</a>
+        <a href="nayami.html"><b>悩みから読む</b>　悩み別の無料記事と鑑定メニュー</a>
+        <a href="https://coconala.com/services/4601766" target="_blank" rel="noopener"><b>質問1つに短く答えます</b>　まず気軽に聞きたい方へ（ココナラ）</a>
+        <a href="https://coconala.com/services/4575941" target="_blank" rel="noopener"><b>総合鑑定</b>　あなたの設計図を3つの占術で読み解きます（ココナラ）</a>
+      </div>
+    </div>
+
+    <div class="calc-note" style="margin-top:20px;border-top:1px solid var(--panel-line);padding-top:12px;">
+      この無料診断で読むのは、日干同士の五行関係から見た「関係の型」までです。相性の良し悪しを断定したり、点数で決めたりはしません。月柱・日支・五行バランス・時期の流れまで重ねて読むと、惹かれ合う理由やすれ違いやすい場面がもっと具体的に見えてきます。その深い読みは相性鑑定でどうぞ。
     </div>
   </div>
 </section>
@@ -1322,6 +1406,231 @@ function calculateZiwei(){
   }
 
   document.getElementById('zResult').style.display='block';
+}
+
+/* ================= 2人の相性カード ================= */
+/*AISHO-LOGIC-START*/
+const AISHO_KANGO = [[0,5],[1,6],[2,7],[3,8],[4,9]]; /* 甲己・乙庚・丙辛・丁壬・戊癸 */
+function aishoDayStemIdx(y,m,d){
+  const JDN = Math.round(jdFromDate(y,m,d,12.0));
+  const idx60 = ((JDN+49)%60+60)%60;
+  return idx60%10;
+}
+function aishoRelation(aIdx,bIdx){
+  const aS=STEMS[aIdx], bS=STEMS[bIdx];
+  const aE=STEM_ELEM[aIdx], bE=STEM_ELEM[bIdx];
+  const pair=aS+'（'+aE+'）× '+bS+'（'+bE+'）';
+  const isKango = AISHO_KANGO.some(function(pr){
+    return (pr[0]===aIdx&&pr[1]===bIdx)||(pr[0]===bIdx&&pr[1]===aIdx);
+  });
+  if(isKango) return {key:'kango', label:'干合（かんごう）', title:'引き合う干合型',
+    grounds:pair+'は、十干の中で特別に結びつくとされる「干合」の組み合わせです。',
+    desc:'性質は違うのに、なぜか気になって離れにくい組み合わせ。相手の存在が、自分の足りない部分を補うように感じやすい型です。',
+    strength:'一緒にいると落ち着く・支え合える感覚が生まれやすいこと。',
+    caution:'近づきすぎると、相手に合わせすぎて自分のペースを見失いやすいこと。'};
+  if(aIdx===bIdx) return {key:'mirror', label:'比和（ひわ）・同じ日干', title:'鏡合わせ型',
+    grounds:pair+'は、同じ日干同士の「比和」の関係です。',
+    desc:'考え方や感じ方の土台が似ていて、言葉にしなくても分かり合える場面が多い組み合わせ。相手の中に、自分の姿が見える型です。',
+    strength:'価値観が近く、一緒にいて無理をしなくて済むこと。',
+    caution:'似ているからこそ、同じ弱点で同時に行き詰まったり、譲れない場面でぶつかりやすいこと。'};
+  if(aE===bE) return {key:'hiwa', label:'比和（ひわ）', title:'並んで歩く比和型',
+    grounds:pair+'は、同じ五行「'+aE+'」同士の「比和」の関係です。',
+    desc:'進む方向や大切にしたいものが近く、肩を並べて歩ける組み合わせ。陰と陽で役割が自然に分かれやすい型です。',
+    strength:'ペースが合いやすく、協力すると力が倍になりやすいこと。',
+    caution:'似た者同士で刺激が少なく感じたり、競争心が顔を出す場面があること。'};
+  if(GENERATES[aE]===bE) return {key:'sosei', label:'相生（そうせい）', title:'育み合う相生型',
+    grounds:aS+'（'+aE+'）が '+bS+'（'+bE+'）を生む「相生」の流れです（'+aE+'→'+bE+'）。',
+    desc:'一方がもう一方を自然に育て、力を引き出す組み合わせ。支える側と受け取る側の流れができやすい型です。',
+    strength:'一緒にいると、相手の良いところが伸びていきやすいこと。',
+    caution:'支える側が頑張りすぎたり、受け取る側が甘えすぎたりと、バランスが偏りやすいこと。'};
+  if(GENERATES[bE]===aE) return {key:'sosei', label:'相生（そうせい）', title:'育み合う相生型',
+    grounds:bS+'（'+bE+'）が '+aS+'（'+aE+'）を生む「相生」の流れです（'+bE+'→'+aE+'）。',
+    desc:'一方がもう一方を自然に育て、力を引き出す組み合わせ。支える側と受け取る側の流れができやすい型です。',
+    strength:'一緒にいると、相手の良いところが伸びていきやすいこと。',
+    caution:'支える側が頑張りすぎたり、受け取る側が甘えすぎたりと、バランスが偏りやすいこと。'};
+  if(OVERCOMES[aE]===bE) return {key:'sokoku', label:'相剋（そうこく）', title:'磨き合う相剋型',
+    grounds:aS+'（'+aE+'）が '+bS+'（'+bE+'）を整える「相剋」の関係です（'+aE+'→'+bE+'）。相剋は「悪い相性」という意味ではありません。',
+    desc:'相手の存在が、自分の甘さや偏りを正してくれる組み合わせ。刺激し合って成長しやすい反面、伝え方でぶつかりやすい型です。',
+    strength:'一緒にいることで、互いに鍛えられ、成長のきっかけが増えること。',
+    caution:'正しさをぶつけ合うと、相手を押さえつける形になりやすいこと。'};
+  return {key:'sokoku', label:'相剋（そうこく）', title:'磨き合う相剋型',
+    grounds:bS+'（'+bE+'）が '+aS+'（'+aE+'）を整える「相剋」の関係です（'+bE+'→'+aE+'）。相剋は「悪い相性」という意味ではありません。',
+    desc:'相手の存在が、自分の甘さや偏りを正してくれる組み合わせ。刺激し合って成長しやすい反面、伝え方でぶつかりやすい型です。',
+    strength:'一緒にいることで、互いに鍛えられ、成長のきっかけが増えること。',
+    caution:'正しさをぶつけ合うと、相手を押さえつける形になりやすいこと。'};
+}
+/*AISHO-LOGIC-END*/
+let aishoState = null;
+function aishoReadPerson(prefix, fallbackName){
+  const name = (document.getElementById(prefix+'Name').value||'').trim().slice(0,8) || fallbackName;
+  const y=parseInt(document.getElementById(prefix+'Year').value);
+  const m=parseInt(document.getElementById(prefix+'Month').value);
+  const d=parseInt(document.getElementById(prefix+'Day').value);
+  const hStr=document.getElementById(prefix+'Hour').value;
+  const minStr=document.getElementById(prefix+'Minute').value;
+  if(!y||!m||!d||y<1900||y>2099||m<1||m>12||d<1||d>31) return null;
+  const dt=new Date(Date.UTC(y,m-1,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d) return null;
+  let hour=null;
+  if(hStr!==''){ hour=parseInt(hStr); if(isNaN(hour)||hour<0||hour>23) return null; }
+  if(minStr!==''){ const mi=parseInt(minStr); if(isNaN(mi)||mi<0||mi>59) return null; }
+  return {name:name, stemIdx:aishoDayStemIdx(y,m,d), hour:hour};
+}
+function aishoWrap(ctx, text, maxWidth){
+  const lines=[]; let line='';
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width>maxWidth && line){ lines.push(line); line=ch; }
+    else line+=ch;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+function drawAishoCard(a,b,rel){
+  const cv=document.getElementById('aishoCanvas');
+  const ctx=cv.getContext('2d');
+  const W=1080,H=1350;
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#2c1f3d'); grad.addColorStop(1,'#1b1224');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  /* stars (deterministic) */
+  ctx.fillStyle='rgba(244,234,217,0.55)';
+  let seed=42;
+  const rnd=function(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  for(let i=0;i<90;i++){ const x=rnd()*W,y=rnd()*H,r=rnd()*2.2+0.6;
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
+  /* gold double frame */
+  ctx.strokeStyle='#cda43f'; ctx.lineWidth=3; ctx.strokeRect(36,36,W-72,H-72);
+  ctx.strokeStyle='rgba(232,207,138,0.6)'; ctx.lineWidth=1.5; ctx.strokeRect(54,54,W-108,H-108);
+  ctx.textAlign='center';
+  /* cat ears + paw */
+  ctx.fillStyle='#cda43f';
+  [[470,108],[610,108]].forEach(function(pt,i){
+    ctx.beginPath();
+    ctx.moveTo(pt[0]-34,pt[1]+26); ctx.lineTo(pt[0]+(i?14:-14),pt[1]-30); ctx.lineTo(pt[0]+34,pt[1]+26);
+    ctx.closePath(); ctx.fill();
+  });
+  ctx.beginPath(); ctx.ellipse(540,128,26,20,0,0,Math.PI*2); ctx.fill();
+  [[498,104],[524,92],[556,92],[582,104]].forEach(function(pt){
+    ctx.beginPath(); ctx.ellipse(pt[0],pt[1],11,14,0,0,Math.PI*2); ctx.fill();
+  });
+  ctx.fillStyle='#e8cf8a';
+  ctx.font='500 34px "Zen Kaku Gothic New",sans-serif';
+  ctx.fillText('猫目まおの無料診断',540,205);
+  ctx.fillStyle='#f4ead9';
+  ctx.font='700 72px "Shippori Mincho",serif';
+  ctx.fillText('2人の相性カード',540,292);
+  /* two stem circles */
+  const persons=[{p:a,x:300},{p:b,x:780}];
+  persons.forEach(function(o){
+    const stem=STEMS[o.p.stemIdx];
+    ctx.beginPath(); ctx.arc(o.x,478,148,0,Math.PI*2);
+    ctx.fillStyle='rgba(27,18,36,0.85)'; ctx.fill();
+    ctx.strokeStyle='#cda43f'; ctx.lineWidth=3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(o.x,478,132,0,Math.PI*2);
+    ctx.strokeStyle='rgba(232,207,138,0.5)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle='#f4ead9';
+    ctx.font='700 118px "Shippori Mincho",serif';
+    ctx.fillText(stem,o.x,478+44);
+    ctx.fillStyle='#e8cf8a';
+    ctx.font='700 38px "Zen Kaku Gothic New",sans-serif';
+    ctx.fillText(o.p.name,o.x,692);
+    ctx.fillStyle='#cdbfae';
+    ctx.font='500 30px "Zen Kaku Gothic New",sans-serif';
+    ctx.fillText('日干「'+stem+'」・'+STEM_ELEM[o.p.stemIdx]+'の人',o.x,738);
+    ctx.font='500 27px "Zen Kaku Gothic New",sans-serif';
+    ctx.fillText(TORISE_TYPES[stem],o.x,782);
+  });
+  ctx.fillStyle='#cda43f';
+  ctx.font='700 64px "Shippori Mincho",serif';
+  ctx.fillText('✦',540,500);
+  /* relation type */
+  ctx.fillStyle='#e8cf8a';
+  ctx.font='500 32px "Zen Kaku Gothic New",sans-serif';
+  ctx.fillText('二人の関係の型は',540,862);
+  ctx.fillStyle='#f4ead9';
+  ctx.font='700 76px "Shippori Mincho",serif';
+  ctx.fillText(rel.title,540,950);
+  ctx.fillStyle='#cdbfae';
+  ctx.font='500 34px "Zen Kaku Gothic New",sans-serif';
+  const lines=aishoWrap(ctx,rel.desc,880).slice(0,4);
+  lines.forEach(function(ln,i){ ctx.fillText(ln,540,1022+i*52); });
+  ctx.fillStyle='#e8cf8a';
+  ctx.font='500 29px "Zen Kaku Gothic New",sans-serif';
+  ctx.fillText('無料では「関係の型」まで。深い読みは相性鑑定で。',540,1252);
+  ctx.fillStyle='#cdbfae';
+  ctx.font='500 27px "Zen Kaku Gothic New",sans-serif';
+  ctx.fillText('sizumi0816-cmyk.github.io/nekome-mao',540,1300);
+}
+function calculateAisho(){
+  const err=document.getElementById('aishoErr');
+  err.textContent='';
+  const a=aishoReadPerson('a','あなた');
+  const b=aishoReadPerson('b','お相手');
+  if(!a||!b){
+    err.textContent='二人の生年月日を正しく入力してください（出生時刻は空欄でも大丈夫です）。';
+    return;
+  }
+  const rel=aishoRelation(a.stemIdx,b.stemIdx);
+  aishoState={a:a,b:b,rel:rel};
+  document.getElementById('aishoTitle').textContent=
+    a.name+'の日干は「'+STEMS[a.stemIdx]+'」、'+b.name+'の日干は「'+STEMS[b.stemIdx]+'」。二人の関係の型は「'+rel.title+'」です。';
+  const yyNote = (STEM_YY[a.stemIdx]===STEM_YY[b.stemIdx])
+    ? '二人とも'+STEM_YY[a.stemIdx]+'の日干で、物事への向き合い方のテンポが似やすい組み合わせです。'
+    : '陰と陽の日干同士で、役割やテンポが自然に分かれやすい組み合わせです。';
+  let warn='';
+  [a,b].forEach(function(p){
+    if(p.hour===23) warn+='<p>※ '+p.name+'は23時台生まれのため、流派によっては翌日の日干で読む場合があります。カードは生年月日の日付で出しています。</p>';
+  });
+  document.getElementById('aishoRead').innerHTML=
+    '<p><b>根拠：</b>'+rel.grounds+'</p>'+
+    '<p>'+rel.desc+'</p>'+
+    '<p><b>この型の強み：</b>'+rel.strength+'</p>'+
+    '<p><b>すれ違いやすい点：</b>'+rel.caution+'</p>'+
+    '<p>'+yyNote+'</p>'+warn+
+    '<p>ここまでが無料で読める「関係の型」です。惹かれ合う理由や、ぶつかりやすい場面、長く続くための関わり方まで読みたい方は、下の相性鑑定へどうぞ。</p>';
+  const shareText='2人の相性カードは「'+rel.title+'」でした🐾\n日干「'+STEMS[a.stemIdx]+'」×「'+STEMS[b.stemIdx]+'」の関係の型、無料で調べられます\nhttps://sizumi0816-cmyk.github.io/nekome-mao/#aisho\n#猫目まお #相性診断';
+  document.getElementById('aishoX').href=
+    'https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText);
+  document.getElementById('aishoResult').style.display='block';
+  const draw=function(){ drawAishoCard(a,b,rel); };
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(draw); } else { draw(); }
+  document.getElementById('aishoResult').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function aishoPngBlob(){
+  return new Promise(function(resolve,reject){
+    document.getElementById('aishoCanvas').toBlob(function(bl){
+      bl ? resolve(bl) : reject(new Error('blob'));
+    },'image/png');
+  });
+}
+async function saveAishoCard(){
+  if(!aishoState) return;
+  try{
+    const blob=await aishoPngBlob();
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='nekome-mao-aisho-'+STEMS[aishoState.a.stemIdx]+'-'+STEMS[aishoState.b.stemIdx]+'.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+  }catch(e){ alert('保存できませんでした。スクリーンショットで保存してください。'); }
+}
+async function shareAishoCard(){
+  if(!aishoState) return;
+  const rel=aishoState.rel;
+  const shareText='2人の相性カードは「'+rel.title+'」でした🐾\n日干「'+STEMS[aishoState.a.stemIdx]+'」×「'+STEMS[aishoState.b.stemIdx]+'」の関係の型、無料で調べられます\nhttps://sizumi0816-cmyk.github.io/nekome-mao/#aisho';
+  try{
+    const blob=await aishoPngBlob();
+    const file=new File([blob],'nekome-mao-aisho.png',{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text:shareText});
+      return;
+    }
+    if(navigator.share){ await navigator.share({text:shareText,url:'https://sizumi0816-cmyk.github.io/nekome-mao/#aisho'}); return; }
+    throw new Error('no-share');
+  }catch(e){
+    if(e && e.name==='AbortError') return;
+    window.open(document.getElementById('aishoX').href,'_blank','noopener');
+  }
 }
 </script>
 </body>
